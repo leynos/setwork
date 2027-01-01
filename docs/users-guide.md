@@ -21,12 +21,17 @@ these targets in order:
   [ADR-001](adrs/adr-0001-main-owns-codescene-coverage-publication.md). The
   first run fetches the checker, so it needs network access.
 
-The `lint-python` target runs Ruff, then Interrogate with
-`interrogate --fail-under 100 $(PYTHON_TARGETS)` to enforce 100% docstring
-coverage for the Python targets, then a pinned Pylint (`PYLINT_VERSION`) on
-uv-managed PyPy 3.12 (`PYLINT_PYTHON`), installed through `uv tool run`.
-`syntax-error` stays enabled, so a module that the interpreter cannot parse
-fails the lint rather than being skipped.
+`make interrogate` prints Interrogate's verbose report and fails on any
+`MISSED` row. The percentage alone is not enough, because it is rounded to one
+decimal place and can pass a lone undocumented definition. `INTERROGATE`,
+`INTERROGATE_TARGETS` and `INTERROGATE_FLAGS` override the command, the paths
+and the options.
+
+The `lint-python` target runs Ruff, then Interrogate with `make interrogate` to
+enforce 100% docstring coverage for the Python targets, then a pinned Pylint
+(`PYLINT_VERSION`) on uv-managed PyPy 3.12 (`PYLINT_PYTHON`), installed through
+`uv tool run`. `syntax-error` stays enabled, so a module that the interpreter
+cannot parse fails the lint rather than being skipped.
 
 The spelling target regenerates `typos.toml` from the live shared dictionary
 and the `typos.local.toml` overlay on every run, so `typos.toml` is never drift
