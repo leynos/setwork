@@ -9,8 +9,14 @@ spelling is `make all`. Narrower Make targets may be invoked when investigating
 a specific failure, and changes should be reconciled with the aggregate gate
 before being considered complete.
 
-`make lint` runs Ruff, `interrogate --fail-under 100 $(PYTHON_TARGETS)` for
-100% docstring coverage across `$(PYTHON_TARGETS)`, and Pylint.
+`make lint` runs Ruff, `make interrogate` for 100% docstring coverage across
+`$(PYTHON_TARGETS)`, and Pylint.
+
+`make interrogate` prints Interrogate's verbose report and fails on any
+`MISSED` row. The percentage alone is not enough, because it is rounded to one
+decimal place and can pass a lone undocumented definition. `INTERROGATE`,
+`INTERROGATE_TARGETS` and `INTERROGATE_FLAGS` override the command, the paths
+and the options.
 
 `make typecheck` runs `ty`, pinned in the dev dependency group (`ty==0.0.56`):
 unpinned installations broke repositories when ty 0.0.56 landed. Bump the pin
@@ -41,8 +47,8 @@ actions under `.github/`.
 - `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. It
   sets up Python 3.13, installs `uv`, validates the generated `Makefile` with
   `mbake`, runs `make build`, `make check-fmt`, `make lint` (Ruff +
-  `interrogate --fail-under 100 $(PYTHON_TARGETS)` + Pylint), `make typecheck`,
-  `make spelling`, and `make audit` except for Dependabot pull requests via
+  `make interrogate` + Pylint), `make typecheck`, `make spelling`, and
+  `make audit` except for Dependabot pull requests via
   `if: github.actor != 'dependabot[bot]'`, then delegates coverage generation
   to the shared coverage action. When the Rust extension is enabled, it also
   sets up Rust, installs Rust lint and test tools, and passes
